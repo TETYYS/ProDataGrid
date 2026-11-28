@@ -914,8 +914,10 @@ internal
             if (assignmentChanged)
             {
                 // This path keeps the realized row/cell containers while replacing their
-                // logical assignment. Preserve the same clearing/prepared boundary used by
-                // ordinary recycling: clearing observes the old item and content.
+                // logical assignment. Preserve the same unloading/clearing/prepared/loading
+                // boundary used by ordinary recycling: unloading and clearing observe the old
+                // item and content.
+                OnUnloadingRow(new DataGridRowEventArgs(row));
                 NotifyCellsClearing(row);
             }
 
@@ -944,9 +946,10 @@ internal
             row.ApplyState();
             if (assignmentChanged)
             {
-                // Prepared handlers must observe the final item, regenerated content, and
+                // Prepared and loading handlers must observe the final item, regenerated content, and
                 // non-placeholder row state rather than the stale placeholder assignment.
                 NotifyPreparedRowCells(row);
+                OnLoadingRow(new DataGridRowEventArgs(row));
             }
             EnsureRowDetailsVisibility(row, raiseNotification: true, animate: false);
             row.InvalidateMeasure();
